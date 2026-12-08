@@ -64,6 +64,13 @@ traversal instead of a hand-written stack in each walk.
    and SHALL return the refusal over the callback's own result. The reservation has the shape of
    `quire-canonical`'s, and the plain walk is this walk with a reservation
    that admits everything.
+6. **Iterative drop.** The toolkit SHALL offer two functions that drop the
+   values nested under a recursive owned type from an explicit heap stack,
+   so a `Drop` implementation that calls one uses constant native stack at
+   any depth: `drop_children`, for children a value holds by value, in a
+   `Box` or in a `Vec`, and `drop_owned`, for children held through a shared
+   owner such as `Arc`, which descends into a value only when it releases the
+   last owner.
 
 ## Acceptance Criteria
 
@@ -76,6 +83,7 @@ traversal instead of a hand-written stack in each walk.
 | FR-356-AC-5 | An id of another arena of the same node type reads as `None` from `Arena::get`, from the results view during `bottom_up` and from the results it returns, whether its position is in range or past the end, and so does an id of the arena a clone was made from. | Test (TC-898) |
 | FR-356-AC-6 | `walk_reserved` asks its reservation once per growth, with the element size times the new capacity, and the sequence of bytes asked equals the sequence of sizes the allocator receives. A reservation that admits exactly the total of a complete walk's charges gives the visit order of `walk`. Every smaller total is refused with `Refusal::Denied`, with no visit after the denial, only requests the reservation admitted reaching the allocator, and no live byte left from the walk. An enter that charges the same budget after naming children sees `refused()` and makes no charge, and `extend` pulls no node after the refusal. A 100,000-deep chain does the same on a 512 KiB stack, completing with the exact total and `remaining == 0`. | Test (TC-898) |
 | FR-356-AC-7 | `walk_traced` runs the same traversal loop as `walk_reserved`, whose observer on the untraced path is a no-op, and returns the walk's ordered enter and exit events as a `Trace`: each event carries its node label, the children an enter named and the heap task count after the step. The trace's JSON form carries the schema `filament-walk.trace/v1` and exactly the fields `schema` and `events`, with `event`, `node`, `children` and `tasks` per event. The committed record of the `src/lib.rs` example tree equals a fresh run, and an enter that stops the walk records no event. | Test (TC-898) |
+| FR-356-AC-8 | On a thread with a 512 KiB stack, `drop_children` drops a 1,000,000-deep chain, and a deep tree with a leaf at every level, and `drop_owned` drops a 1,000,000-long chain of `Arc` links, each dropping every nested value exactly once; `drop_owned` keeps a link that another owner still holds, with everything under it. | Test (TC-898) |
 
 ## Status
 

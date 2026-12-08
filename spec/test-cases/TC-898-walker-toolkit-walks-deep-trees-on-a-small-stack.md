@@ -14,7 +14,7 @@ Verify that the walker toolkit `filament-walk` is a `no_std` shared leaf, that i
 every node of a 100,000-deep tree in order with typed frames, that a stop
 ends the walk, and that arena order computes bottom-up with no stack.
 
-Scope: FR-356-AC-1, FR-356-AC-2, FR-356-AC-3, FR-356-AC-5, FR-356-AC-6, FR-356-AC-7.
+Scope: FR-356-AC-1, FR-356-AC-2, FR-356-AC-3, FR-356-AC-5, FR-356-AC-6, FR-356-AC-7, FR-356-AC-8.
 
 ## Test Procedure
 
@@ -40,6 +40,10 @@ Run steps 2 to 6 on a thread spawned with a 512 KiB stack.
 . Walk the `src/lib.rs` example tree with `walk_traced`, compare the JSON
     with `docs/trace/lib-example.json`, check its field list, and walk a tree
     whose enter stops the walk at node 2.
+11. On a 512 KiB thread, count the drops of a 1,000,000-deep chain and of
+    a deep tree with a leaf at every level released through `drop_children`,
+    and of a 1,000,000-long `Arc` chain released through `drop_owned` while
+    a second owner holds one of its links.
 
 ## Expected Results
 
@@ -57,7 +61,9 @@ Run steps 2 to 6 on a thread spawned with a 512 KiB stack.
   the exact total and is refused with one byte less.
 - Step 10: the committed record equals the fresh trace, its fields are
   exactly the versioned list, and the stopping enter records no event.
+- Step 11: every value drops exactly once; the held link and the links
+  under it drop only when the second owner releases it.
 
 ## Status
 
-Implemented. Step 1 is backed by `make build-no-std` and `tests/it/leaf.rs`; steps 2 to 6 by `tests/it/deep.rs`; steps 7 to 9 by `tests/reserved.rs`; step 10 by `tests/it/trace.rs`.
+Implemented. Step 1 is backed by `make build-no-std` and `tests/it/leaf.rs`; steps 2 to 6 by `tests/it/deep.rs`; steps 7 to 9 by `tests/reserved.rs`; step 10 by `tests/it/trace.rs`; step 11 by `tests/it/release.rs`.
