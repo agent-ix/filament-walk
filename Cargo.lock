@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "filament-walk"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ix-trace-rs",
  "serde_json",
