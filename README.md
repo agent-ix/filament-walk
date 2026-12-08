@@ -153,6 +153,13 @@ The arena has two properties:
   `Results::get` and `Computed::get` return `None` for an id from another
   arena, a clone included, so an id never reads a node of another arena.
 
+## Dropping a recursive type
+
+A type that owns values of its own type drops one native frame per level by
+default. Call `drop_children` from its `Drop` when the children are held by
+value, in a `Box` or in a `Vec`, and `drop_owned` when they are held through a
+shared owner such as `Arc`. Both release the nest from a heap stack.
+
 ## Reference
 
 | Item | What it is |
@@ -165,6 +172,7 @@ The arena has two properties:
 | `Arena<T>` | Children-first node storage: `push`, `get`, `len`, `is_empty`, `iter`, `bottom_up`. |
 | `Id<T>` | Typed, arena-bound handle; `Copy`, `Eq`, `Ord`, `Hash` whatever `T` is. |
 | `Results`, `Computed` | The results seen during `bottom_up`, and the finished set (`get`, `len`, `into_vec`). |
+| `drop_children(root, take_children)`, `drop_owned(pending, release)` | Drop the values nested under a recursive type without recursion. |
 
 The crate has no dependencies beyond `core` and `alloc`, no cargo features, and
 forbids `unsafe` code, so any `no_std` crate can depend on it without feature
