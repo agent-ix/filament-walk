@@ -17,6 +17,9 @@
 //! [`Reservation`] for the exact bytes of every growth of the heap stack
 //! before it happens and returns the [`Refusal`] instead of walking on.
 //!
+//! A recursive owned type drops from a heap stack by calling [`drop_children`]
+//! or [`drop_owned`] from its `Drop`.
+//!
 //! [`walk_traced`] runs a walk and returns its ordered enter and exit events as
 //! a [`Trace`], whose JSON form (`filament-walk.trace/v1`) records each
 //! event's node, named children and heap stack size.
@@ -80,6 +83,7 @@
 extern crate alloc;
 
 mod arena;
+mod release;
 mod reservation;
 mod trace;
 mod walker;
@@ -88,6 +92,7 @@ mod walker;
 mod proofs;
 
 pub use arena::{Arena, Computed, Id, Results};
+pub use release::{drop_children, drop_owned};
 pub use reservation::{Denied, Refusal, Reservation};
 pub use trace::{walk_traced, Event, Kind, Trace, TRACE_SCHEMA};
 pub use walker::{walk, walk_reserved, Children, Walk};
